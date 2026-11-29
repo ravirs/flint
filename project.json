@@ -153,5 +153,10 @@
     "On an 80%-hot-key join, salting cut the largest task's input 2.5x while returning exactly the same rows as shuffle and broadcast joins.",
     "Map-side combine shrank a word-count shuffle from 288 KB to 328 bytes.",
     "Killing a worker after it wrote shuffle files triggers a retry with a new attempt id; the driver only accepts one winning attempt, so orphaned files never produce duplicates."
-  ]
+  ],
+  "brand": "Flint",
+  "slug": "flint",
+  "description": "Spark-style batch engine: lazy lineage, stage planning, shuffles, broadcast and salted skew joins",
+  "repo": "https://github.com/ravirs/flint",
+  "page": "https://ravirs.github.io/flint/"
 }

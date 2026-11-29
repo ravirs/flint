@@ -1,13 +1,29 @@
-# 08 · Mini Spark Execution Engine
+<!-- standalone:begin -->
+# Flint
 
+**Spark-style batch engine: lazy lineage, stage planning, shuffles, broadcast and salted skew joins.**
+
+[![ci](https://github.com/ravirs/flint/actions/workflows/ci.yml/badge.svg)](https://github.com/ravirs/flint/actions/workflows/ci.yml) [![page](https://img.shields.io/badge/page-flint-2a78d6)](https://ravirs.github.io/flint/) [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Distributed batch engines pipeline narrow transformations and pay for wide ones with shuffles, skew and stragglers. This Spark-inspired engine has lazy lineage, stage planning, a process pool, hash shuffles and three join strategies.
+
+**Highlights**
+
+- On an 80%-hot-key join, salting cut the largest task's input 2.5x while returning exactly the same rows as shuffle and broadcast joins.
+- Map-side combine shrank a word-count shuffle from 288 KB to 328 bytes.
+- Killing a worker after it wrote shuffle files triggers a retry with a new attempt id; the driver only accepts one winning attempt, so orphaned files never produce duplicates.
+
+Project page: https://ravirs.github.io/flint/ · by [Ravindra Sawant](https://www.linkedin.com/in/ravindra-sawant-7164193/)
+<!-- standalone:end -->
+
+## Overview
 A Spark-**inspired** local batch engine: lazy immutable lineage, narrow-op fusion into stages, a bounded spawn
 process pool, deterministic hash shuffle with optional map-side combine, **shuffle / broadcast / salted** joins with
-duplicate-key Cartesian semantics, task retries with attempt-specific outputs, and per-stage skew metrics. PRD:
-`claudeprojects/08_mini_spark_execution_engine.pdf`. *Not PySpark-compatible.*
+duplicate-key Cartesian semantics, task retries with attempt-specific outputs, and per-stage skew metrics. Built to a four-page product spec (requirements below). *Not PySpark-compatible.*
 
 ## Quickstart
 ```bash
-cd projects/08-mini-spark
+pip install -r requirements.txt
 PYTHONPATH=src python -m sparkmini demo --rows 100000 --skew 0.8 --join all
 python -m pytest -q && python benchmarks/bench.py --quick
 ```
@@ -36,3 +52,15 @@ many-to-many explosion that repartitioning cannot fix. Target: salting cuts the 
 ## Limitations
 No Catalyst/SQL, spill, AQE, caching or cluster manager; functions must be trusted, deterministic and picklable.
 See [docs/architecture.md](docs/architecture.md).
+
+<!-- series:begin -->
+## More systems I've built from scratch
+
+| Area | Projects |
+|---|---|
+| Storage & data systems | [Strata](https://github.com/ravirs/strata) · [Tidelog](https://github.com/ravirs/tidelog) · [Floe](https://github.com/ravirs/floe) · [Watermark](https://github.com/ravirs/watermark) · [Warden](https://github.com/ravirs/warden) · [SnapshotDB](https://github.com/ravirs/snapshotdb) |
+| AI infrastructure | [Nearline](https://github.com/ravirs/nearline) · [KVPager](https://github.com/ravirs/kvpager) · [Batchwise](https://github.com/ravirs/batchwise) · [Steadyhand](https://github.com/ravirs/steadyhand) · [Toolgate](https://github.com/ravirs/toolgate) |
+| Distributed systems | [Quorum](https://github.com/ravirs/quorum) · [Tandem](https://github.com/ravirs/tandem) · [Burrow](https://github.com/ravirs/burrow) |
+
+*Built with [Claude Code](https://claude.com/claude-code) as an AI pair programmer from a written spec, then reviewed and verified with the acceptance tests and benchmarks above.*
+<!-- series:end -->
