@@ -1,0 +1,157 @@
+{
+  "id": "08",
+  "name": "Mini Spark Execution Engine",
+  "tagline": "Lazy lineage, narrow-op fusion into stages, hash shuffle with map-side combine, shuffle/broadcast/salted joins, task retries",
+  "track": "storage",
+  "track_order": 4,
+  "stack": "Python 3.11+ · multiprocessing (spawn) · JSONL shuffle files",
+  "language": "python",
+  "loc_budget": 950,
+  "src": [
+    "src/sparkmini"
+  ],
+  "prd": "claudeprojects/08_mini_spark_execution_engine.pdf",
+  "commands": {
+    "test": [
+      "{python}",
+      "-m",
+      "pytest",
+      "-q"
+    ],
+    "demo": [
+      "{python}",
+      "-m",
+      "sparkmini",
+      "demo",
+      "--rows",
+      "50000"
+    ],
+    "bench": [
+      "{python}",
+      "benchmarks/bench.py",
+      "--quick"
+    ]
+  },
+  "requirements": [
+    {
+      "id": "FR-01",
+      "priority": "P0",
+      "title": "Partitioned datasets from iterables/JSONL; map/filter/flatMap build lazy immutable lineage",
+      "tests": [
+        "T01",
+        "T05"
+      ]
+    },
+    {
+      "id": "FR-02",
+      "priority": "P0",
+      "title": "collect/count/reduceByKey; stages at wide boundaries; fused narrow ops; bounded process pool",
+      "tests": [
+        "T01",
+        "T02"
+      ]
+    },
+    {
+      "id": "FR-03",
+      "priority": "P0",
+      "title": "Deterministic hash shuffle to per-reducer files; optional map-side combine",
+      "tests": [
+        "T02",
+        "T04"
+      ]
+    },
+    {
+      "id": "FR-04",
+      "priority": "P0",
+      "title": "Inner equijoin via shuffle and broadcast (multimap); reject oversized broadcast",
+      "tests": [
+        "T03"
+      ]
+    },
+    {
+      "id": "FR-05",
+      "priority": "P1",
+      "title": "Salted hot-key joins; retry failed tasks with attempt-specific outputs",
+      "tests": [
+        "T03",
+        "T04"
+      ]
+    }
+  ],
+  "tests": {
+    "T01": "Lazy trace (no tasks before action), fused narrow plan, map/filter/count parity, empty/uneven partitions",
+    "T02": "reduceByKey with/without combine matches reference; shuffle bytes shrink; reducer contract validation",
+    "T03": "Shuffle, broadcast and salted joins give identical multisets on duplicate, missing and hot keys; broadcast limit",
+    "T04": "Map task fails (exception or killed worker) after writing shuffle output; retry; no duplicates; bounded attempts",
+    "T05": "Collect guard, malformed JSONL reported as task error, temp shuffle files cleaned after jobs"
+  },
+  "milestones": [
+    {
+      "id": "M1",
+      "title": "Lazy dataset DAG, narrow stages, reference actions",
+      "requirements": [
+        "FR-01",
+        "FR-02"
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "Shuffle, reducer and joins with task metrics",
+      "requirements": [
+        "FR-03",
+        "FR-04"
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "Skew/salting, retries and benchmark",
+      "requirements": [
+        "FR-05"
+      ]
+    }
+  ],
+  "demo_script": [
+    "python -m sparkmini demo --rows 50000",
+    "Explain the plan before any action runs",
+    "Skewed shuffle join: max vs median task input (straggler)",
+    "Broadcast and salted joins give the same exact count with balanced tasks",
+    "Inject a map failure and verify the count; compare word count with/without combine"
+  ],
+  "interview": [
+    {
+      "q": "Narrow vs wide dependencies?",
+      "a": "Narrow transformations pipeline within a partition; wide dependencies redistribute data across partitions and introduce a shuffle/stage boundary."
+    },
+    {
+      "q": "How do you spot skew?",
+      "a": "Compare max vs median task input size and duration (not the average); one huge task means a hot key or bad partitioning."
+    },
+    {
+      "q": "When is a broadcast join right?",
+      "a": "When one side is small enough to ship to every task; it avoids shuffling the big side. Duplicate keys need a multimap and large fan-out still costs memory/output."
+    },
+    {
+      "q": "How does salting work?",
+      "a": "Spread hot keys on the large side across N salts and replicate the matching small-side records to each salt: balanced work at replication cost, all matches preserved."
+    },
+    {
+      "q": "How does Spark recover from failures?",
+      "a": "Recompute lost partitions from lineage and regenerate map outputs; deterministic functions and a correct output-commit protocol (one winning attempt) make this safe."
+    }
+  ],
+  "integrations": [
+    "03 Mini Iceberg as an input source (exported Parquet paths)",
+    "11 Stream Processing Engine as a streaming comparison"
+  ],
+  "limitations": [
+    "Local processes only; not PySpark API compatible",
+    "Functions must be importable top-level and deterministic; reducers associative + commutative",
+    "No spill/external sort, AQE or caching"
+  ],
+  "problem": "Distributed batch engines pipeline narrow transformations and pay for wide ones with shuffles, skew and stragglers. This Spark-inspired engine has lazy lineage, stage planning, a process pool, hash shuffles and three join strategies.",
+  "highlights": [
+    "On an 80%-hot-key join, salting cut the largest task's input 2.5x while returning exactly the same rows as shuffle and broadcast joins.",
+    "Map-side combine shrank a word-count shuffle from 288 KB to 328 bytes.",
+    "Killing a worker after it wrote shuffle files triggers a retry with a new attempt id; the driver only accepts one winning attempt, so orphaned files never produce duplicates."
+  ]
+}

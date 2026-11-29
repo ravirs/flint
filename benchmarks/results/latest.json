@@ -1,0 +1,129 @@
+{
+ "project": "08",
+ "generated_at": "2026-11-28T23:57:24+00:00",
+ "mode": "quick",
+ "python": "3.14.2",
+ "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+ "params": {
+  "sizes": [
+   30000
+  ],
+  "users": 2000,
+  "salts": 8
+ },
+ "headline": {
+  "salting_max_task_reduction_x": 2.51,
+  "retry_overhead_s": -0.021
+ },
+ "targets": [
+  {
+   "name": "salting cuts the largest task input >= 2x on the hot-key fixture",
+   "target": ">= 2x",
+   "actual": "2.51x (25004 -> 9970)",
+   "met": true
+  },
+  {
+   "name": "exact output parity across all strategies",
+   "target": "all exact",
+   "actual": "all exact",
+   "met": true
+  },
+  {
+   "name": "many-to-many key explosion is not fixed by repartitioning",
+   "target": "same output",
+   "actual": "{4: 90000, 16: 90000}",
+   "met": true
+  }
+ ],
+ "rows": [
+  {
+   "rows": 30000,
+   "skew": 0.0,
+   "partitions": 8,
+   "workers": 4,
+   "strategy": "shuffle",
+   "output_rows": 30000,
+   "exact": true,
+   "seconds": 0.218,
+   "shuffle_bytes": 636595,
+   "max_task_input": 4230,
+   "median_task_input": 4054.0,
+   "p95_task_s": 0.009
+  },
+  {
+   "rows": 30000,
+   "skew": 0.0,
+   "partitions": 8,
+   "workers": 4,
+   "strategy": "broadcast",
+   "output_rows": 30000,
+   "exact": true,
+   "seconds": 0.189,
+   "shuffle_bytes": 0,
+   "max_task_input": 3750,
+   "median_task_input": 3750.0,
+   "p95_task_s": 0.014
+  },
+  {
+   "rows": 30000,
+   "skew": 0.0,
+   "partitions": 8,
+   "workers": 4,
+   "strategy": "salted",
+   "output_rows": 30000,
+   "exact": true,
+   "seconds": 0.266,
+   "shuffle_bytes": 1085169,
+   "max_task_input": 4318,
+   "median_task_input": 3998.0,
+   "p95_task_s": 0.0133
+  },
+  {
+   "rows": 30000,
+   "skew": 0.8,
+   "partitions": 8,
+   "workers": 4,
+   "strategy": "shuffle",
+   "output_rows": 54053,
+   "exact": true,
+   "seconds": 0.254,
+   "shuffle_bytes": 577585,
+   "max_task_input": 25004,
+   "median_task_input": 1038.0,
+   "p95_task_s": 0.0484
+  },
+  {
+   "rows": 30000,
+   "skew": 0.8,
+   "partitions": 8,
+   "workers": 4,
+   "strategy": "broadcast",
+   "output_rows": 54053,
+   "exact": true,
+   "seconds": 0.179,
+   "shuffle_bytes": 0,
+   "max_task_input": 3750,
+   "median_task_input": 3750.0,
+   "p95_task_s": 0.0126
+  },
+  {
+   "rows": 30000,
+   "skew": 0.8,
+   "partitions": 8,
+   "workers": 4,
+   "strategy": "salted",
+   "output_rows": 54053,
+   "exact": true,
+   "seconds": 0.251,
+   "shuffle_bytes": 1026159,
+   "max_task_input": 9970,
+   "median_task_input": 2489.5,
+   "p95_task_s": 0.0287
+  }
+ ],
+ "many_to_many": {
+  "4": 90000,
+  "16": 90000
+ },
+ "runtime_s": 2.77
+}

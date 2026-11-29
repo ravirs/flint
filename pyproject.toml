@@ -1,0 +1,13 @@
+[project]
+name = "sparkmini"
+version = "0.1.0"
+description = "Spark-inspired local batch engine: lazy lineage, fused narrow stages, hash shuffle, shuffle/broadcast/salted joins, retries"
+requires-python = ">=3.11"
+dependencies = []          # standard library only
+
+[project.optional-dependencies]
+dev = ["pytest==8.4.2"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
